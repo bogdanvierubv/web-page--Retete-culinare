@@ -1,0 +1,166 @@
+
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8" />
+    <title>Lista rețete</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 900px;
+            margin: 2rem auto;
+            background-color: #fafafa;
+            color: #2c3e50;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 1.5rem;
+            color: #2c3e50;
+        }
+
+        .top-bar {
+            margin-bottom: 1rem;
+        }
+
+        .top-bar a {
+            margin-right: 12px;
+            text-decoration: none;
+            color: #2b78c5;
+            font-weight: 500;
+        }
+
+        .top-bar a:hover {
+            text-decoration: underline;
+        }
+
+        .search-form {
+            margin-bottom: 1.5rem;
+        }
+
+
+        .recipe-title {
+            font-size: 1.8rem;
+            color: #2980b9;
+            margin-bottom: 0.5rem;
+            }
+
+        .recipe-item {
+            width: 100%;
+            max-width: 420px;
+            padding: 1rem;
+            background: white;
+            box-shadow: 0 0 8px rgba(0,0,0,0.1);
+            border-radius: 8px;
+            overflow: hidden;
+            }
+
+        .recipe-image {
+            width: 280px;
+            height: 180px;
+            object-fit: cover;
+            display: block;
+            margin: 0 auto 1rem auto;
+            }
+
+        .recipe-info {
+            font-size: 1rem;
+            color: #7f8c8d;
+        }
+
+        a.details-link {
+            display: inline-block;
+            margin-top: 0.75rem;
+            padding: 0.5rem 1rem;
+            background-color: #3498db;
+            color: white;
+            border-radius: 5px;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        a.details-link:hover {
+            background-color: #2980b9;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 30px;
+            padding: 10px 0;
+        }
+
+        .page-link {
+            text-decoration: none;
+            color: #2b78c5;
+            font-weight: bold;
+        }
+
+        .current-page {
+            font-weight: 600;
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+
+<h1>Rețete culinare</h1>
+
+<div class="top-bar">
+    {% if user.is_authenticated %}
+        <span class="welcome">Bun venit, {{ user.username }}!</span>
+        <a href="{% url 'logout' %}">Delogare</a>
+        <a href="{% url 'add_recipe' %}">Adaugă rețetă</a>
+        <a href="{% url 'recipes_by_date' %}">Vezi rețetele sortate după dată</a>
+        <a href="{% url 'recipes_by_name' %}">Vezi rețetele sortate alfabetic</a>
+    {% else %}
+        <a href="{% url 'login' %}">Logare</a>
+    {% endif %}
+</div>
+
+<form method="get" action="" class="search-form">
+    <input type="text" name="q" placeholder="Caută rețete..." value="{{ q|default:'' }}">
+    <button type="submit">Caută</button>
+</form>
+
+{% for recipe in page_obj %}
+    <div class="recipe-item">
+        <div class="recipe-title">{{ recipe.title }}</div>
+
+        {% if recipe.image %}
+            <img src="{{ recipe.image.url }}" alt="Imagine {{ recipe.title }}" class="recipe-image" />
+        {% endif %}
+
+        <div class="recipe-info">
+            Adăugată la: {{ recipe.date_added|date:"d-m-Y H:i" }}<br />
+            Timp gătire: {{ recipe.cooking_time|default:"Nedefinit" }}<br />
+            Autor: {{ recipe.author.username }}
+        </div>
+
+        <a href="{% url 'recipe_detail' recipe.id %}" class="details-link">Vezi detalii</a>
+    </div>
+{% empty %}
+    <p>Nu există rețete.</p>
+{% endfor %}
+
+<div class="pagination">
+    <div class="pagination-left">
+        {% if page_obj.has_previous %}
+            <a href="?{% if q %}q={{ q }}&{% endif %}page={{ page_obj.previous_page_number }}" class="page-link">← Pagina anterioară</a>
+        {% endif %}
+    </div>
+
+    <span class="current-page">
+        Pagina {{ page_obj.number }} din {{ page_obj.paginator.num_pages }}
+    </span>
+
+    <div class="pagination-right">
+        {% if page_obj.has_next %}
+            <a href="?{% if q %}q={{ q }}&{% endif %}page={{ page_obj.next_page_number }}" class="page-link">Pagina următoare →</a>
+        {% endif %}
+    </div>
+</div>
+
+</body>
+</html>
